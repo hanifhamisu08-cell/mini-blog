@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini Blog</title>
+  <meta name="description" content="A small blog built with the JSONPlaceholder API.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b7d73'/><path d='M8 11h16M8 16h16M8 21h9' stroke='white' stroke-width='3' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header wrap">
+    <a class="logo" href="#">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M8 11h16M8 16h16M8 21h9"/></svg>
+      Mini Blog
+    </a>
+    <nav aria-label="Main">
+      <button type="button" data-goto="top">Home</button>
+      <button type="button" data-goto="posts">Posts</button>
+      <button type="button" data-goto="authors">Authors</button>
+      <button type="button" data-goto="about">About</button>
+    </nav>
+    <button class="button primary" id="new-post" type="button">Write a post</button>
+  </header>
+
+  <main class="wrap">
+    <!-- Page 1: the home page -->
+    <div id="list-view">
+      <section class="hero" aria-label="Featured posts">
+        <img id="hero-image" src="images/photo-1.jpg" alt="">
+        <div class="hero-text" id="hero-text"></div>
+        <div class="hero-controls" id="hero-controls" hidden>
+          <button type="button" id="hero-prev" aria-label="Previous featured post">&#8249;</button>
+          <button type="button" id="hero-next" aria-label="Next featured post">&#8250;</button>
+          <span id="hero-dots" class="dots" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="panel wide" id="posts">
+          <div class="panel-head">
+            <h2>Blog Posts</h2>
+            <p id="list-status" role="status"></p>
+          </div>
+          <div id="post-list" class="post-list"></div>
+          <button class="button" id="show-more" type="button" hidden>Show more posts</button>
+        </section>
+
+        <aside class="panel side">
+          <div class="sticky">
+            <label class="field">
+              <span>Search</span>
+              <input id="search" type="search" placeholder="Search posts">
+            </label>
+            <label class="field">
+              <span>Author</span>
+              <select id="author-filter"><option value="">All authors</option></select>
+            </label>
+            <h2>Quick Reads</h2>
+            <div id="quick-reads" class="mini-list"></div>
+          </div>
+        </aside>
+
+        <section class="panel third" id="authors">
+          <h2>Authors</h2>
+          <div id="author-list" class="author-list"></div>
+        </section>
+
+        <section class="panel third">
+          <h2>Longest Reads</h2>
+          <ol id="long-reads" class="numbered"></ol>
+        </section>
+
+        <section class="panel third about" id="about">
+          <span class="avatar big" aria-hidden="true">HM</span>
+          <div>
+            <h2>Hi, I’m Hamisu</h2>
+            <p>I’m a software engineering student. I built this blog to practise getting, adding, changing and deleting data with an API.</p>
+          </div>
+        </section>
+
+        <section class="panel third write">
+          <h2>Got something to say?</h2>
+          <p>Write your own post and see it appear on the blog.</p>
+          <button class="button primary" id="new-post-2" type="button">Start writing</button>
+        </section>
+
+        <section class="panel third">
+          <h2>What Readers Say</h2>
+          <div id="reader-comment" class="reader-comment"></div>
+          <div id="reader-dots" class="dots"></div>
+        </section>
+
+        <section class="panel third">
+          <h2>In Pictures</h2>
+          <div id="pictures" class="pictures"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Page 2: one post and its comments (filled in by script.js) -->
+    <div id="post-view" hidden></div>
+
+    <!-- Shows every request the site sends to the API -->
+    <details class="panel api-log">
+      <summary>API requests (<span id="log-count">0</span>)</summary>
+      <div class="log-scroll">
+        <table>
+          <thead>
+            <tr><th>Method</th><th>Address</th><th>Result</th><th>Time</th></tr>
+          </thead>
+          <tbody id="log-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+
+  <footer class="site-footer wrap">
+    <div>
+      <p class="footer-logo">Mini Blog</p>
+      <p>Built by Hamisu Mustapha.</p>
+    </div>
+    <div>
+      <h2>About the data</h2>
+      <p>Posts, authors and comments come from <a href="https://jsonplaceholder.typicode.com" target="_blank" rel="noopener">JSONPlaceholder</a>. Its text is filler Latin, so this site shows sample English text instead. Anything you add, edit or delete goes back to normal when you refresh.</p>
+    </div>
+    <div>
+      <h2>Photos</h2>
+      <p>From <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>, by Alejandro Escamilla, Luke Chesser, Paul Jarvis, Margaret Barley, Nicholas Swanson, Vadim Sherbakov, Jerry Adney, Oleg Chursin, Yoni Kaplan-Nadel, Go Wild and Tony Naccarato.</p>
+    </div>
+  </footer>
+
+  <!-- The same form is used for adding and editing -->
+  <dialog id="post-dialog" aria-labelledby="form-title">
+    <form id="post-form">
+      <h2 id="form-title">Write a post</h2>
+      <label class="field">
+        <span>Author</span>
+        <select id="form-author" required></select>
+      </label>
+      <label class="field">
+        <span>Title</span>
+        <input id="form-post-title" type="text" maxlength="120" required>
+      </label>
+      <label class="field">
+        <span>Post</span>
+        <textarea id="form-body" rows="7" required></textarea>
+      </label>
+      <p id="form-error" class="form-error" role="alert"></p>
+      <div class="actions">
+        <button class="button primary" id="form-save" type="submit">Publish post</button>
+        <button class="button" id="form-cancel" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="english.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
